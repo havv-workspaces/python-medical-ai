@@ -1,0 +1,35 @@
+[project]
+name = "medical-ai-training"
+version = "0.1.0"
+description = "Model export and evaluation for medical-ai"
+license = "MIT"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy",
+    "onnx",
+    "onnxconverter-common",
+    "onnxruntime",
+    "scikit-image",
+    "torch",
+    "torchvision",
+    "torchxrayvision==1.5.7",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[tool.pytest.ini_options]
+pythonpath = ["training"]
+testpaths = ["tests"]
