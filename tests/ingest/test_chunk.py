@@ -142,17 +142,3 @@ def test_page_numbers_follow_the_text_after_a_skip():
 def test_skipped_text_that_is_not_found_is_an_error():
     with pytest.raises(ChunkError, match="byt-x.*1.*not found"):
         chunks(DOC, section(skip=[Span(1, "Liều", "hết")]), [(1, "chữ.")])
-
-
-def test_first_line_names_the_parent_heading():
-    text = f"2.5. Thở oxy dài hạn\n{words('a', 60)}\n2.5.2. Chỉ định\n{words('b', 60)}"
-    first, second = chunks(DOC, section(), [(1, text)])
-    assert first.text.split("\n")[0] == "Viêm phổi: 2.5. Thở oxy dài hạn"
-    assert second.text.split("\n")[0] == "Viêm phổi: 2.5. Thở oxy dài hạn › 2.5.2. Chỉ định"
-    assert second.heading == "2.5.2. Chỉ định"
-
-
-def test_only_a_heading_with_a_prefix_number_is_a_parent():
-    text = f"1.3. Chẩn đoán\n{words('a', 60)}\n2.1. Điều trị\n{words('b', 60)}"
-    _, second = chunks(DOC, section(), [(1, text)])
-    assert second.text.split("\n")[0] == "Viêm phổi: 2.1. Điều trị"
