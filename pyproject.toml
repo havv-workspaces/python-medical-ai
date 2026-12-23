@@ -5,10 +5,13 @@ description = "Model export and evaluation for medical-ai"
 license = "MIT"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "beautifulsoup4>=4.15.0",
     "numpy",
     "onnx",
     "onnxconverter-common",
     "onnxruntime",
+    "pypdfium2>=5.16.0",
+    "pyyaml>=6.0.5",
     "scikit-image",
     "torch",
     "torchvision",
@@ -31,5 +34,5 @@ torch = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }
 
 [tool.pytest.ini_options]
-pythonpath = ["training"]
+pythonpath = ["training", "ingest"]
 testpaths = ["tests"]
