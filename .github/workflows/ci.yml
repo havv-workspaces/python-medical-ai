@@ -1,0 +1,45 @@
+name: CI
+
+# Read-only token, no secrets, third-party actions pinned by commit.
+on:
+  push:
+    branches: [dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: python/apps/medical-ai
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # the folders of the workspace: the loader's tests read the D1 schema of the Rust repo next door
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: python/apps/medical-ai
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: havv-workspaces/rust-medical-ai
+          ref: dev
+          path: rust/apps/medical-ai
+          persist-credentials: false
+      - run: pipx install uv==0.11.9
+      # packages, and the TorchXRayVision weights the export tests load
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/uv
+            ~/.torchxrayvision
+          key: uv-${{ hashFiles('python/apps/medical-ai/uv.lock') }}
+      - run: uv sync --locked
+      - run: uv run --no-sync pytest -q -rs
