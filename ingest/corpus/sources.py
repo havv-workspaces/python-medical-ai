@@ -1,7 +1,7 @@
 """documents.yaml: which files may be loaded, and which pages of them."""
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -26,6 +26,7 @@ class Section:
     pages: tuple[int, int] | None
     only: str | None
     keep_together: list[Span]
+    skip: list[Span] = field(default_factory=list)  # text left out: drug doses
 
 
 @dataclass
@@ -60,6 +61,9 @@ def load(path: Path, root: Path, topics: set[str]) -> list[Document]:
             replace=entry.get("replace") or {},
             sections=[_section(section) for section in entry["sections"]],
         )
+        # Transcripts are typed by us and live with documents.yaml, not with the downloads.
+        if document.file.endswith(".md"):
+            document.file = str((path.parent / document.file).resolve())
         _check(document, root, topics)
         if any(document.id == other.id for other in documents):
             raise SourceError(f"{document.id}: listed twice")
@@ -74,6 +78,7 @@ def _section(entry: dict) -> Section:
         pages=tuple(entry["pages"]) if entry.get("pages") else None,
         only=entry.get("only"),
         keep_together=[Span(**span) for span in entry.get("keep_together") or []],
+        skip=[Span(**span) for span in entry.get("skip") or []],
     )
 
 

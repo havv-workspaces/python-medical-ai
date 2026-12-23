@@ -1,0 +1,488 @@
+# Sources of the chest corpus (docs/medical-ai/corpus/SOURCES.md). Pages are PDF page numbers.
+# Drug-dose sections are left out: the bot must not prescribe.
+documents:
+  # The direct link of the file was not recorded when it was downloaded; this is the list page.
+  - id: byt-2147-pneumonia-2026
+    title: "Hướng dẫn chẩn đoán và điều trị viêm phổi mắc phải cộng đồng ở người lớn (QĐ 2147/QĐ-BYT, 2026). Bộ Y tế"
+    url: https://kcb.vn/phac-do
+    licence: "Văn bản hành chính"
+    issued: "2026-07-15"
+    file: pneumonia/Huong_dan_CD_v__DT_VPMPCD_singed_5fa4c.pdf
+    sha256: ea53195a2faf8b667fbf950200a2b502f0f9dd236db8db08621e5b9ee0806054
+    rights: confirmed
+    rights_basis: "Văn bản hành chính của Bộ Y tế (Luật SHTT, Điều 15); chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: viem-phoi, label: "Viêm phổi", pages: [11, 37]}
+      - {topic: viem-phoi, label: "Viêm phổi", pages: [46, 46]}
+      - {topic: viem-phoi, label: "Viêm phổi", pages: [55, 59]}
+      # p. 54 is narrowed out: it starts in a dose table (atypical bacteria, influenza antivirals).
+  # Chapters on pneumonia (p. 30-48) and COPD (p. 54-83) are replaced by QĐ 2147/2026 and 2131/2026.
+  - id: byt-4235-respiratory-2012
+    title: "Hướng dẫn chẩn đoán và điều trị bệnh hô hấp (QĐ 4235/QĐ-BYT, 2012). Bộ Y tế"
+    url: https://benhvienthanhvubaclieu.com/plugin_upload/preview/news/657/96/benh-ho-hap-20124235-qd-byt-281362.pdf
+    licence: "Văn bản hành chính"
+    issued: "2012"
+    file: _general/byt-4235-respiratory-2012.pdf
+    sha256: 5d4dacf4d2b7343274f53e712d3d94ac9d235d3a8db3bc4fa62651d4bcab4f06
+    rights: confirmed
+    rights_basis: "Văn bản hành chính của Bộ Y tế (Luật SHTT, Điều 15); chủ dự án đồng ý dùng 2026-12-23"
+    replace: {"h-ởng": "hưởng", "v-ợt": "vượt", "t-ơi": "tươi"}
+    sections:
+      - {topic: xep-phoi, label: "Xẹp phổi", pages: [38, 38], only: "xẹp phổi"}
+      - {topic: xep-phoi, label: "Xẹp phổi", pages: [101, 102], only: "xẹp phổi"}
+      - topic: tran-dich
+        label: "Tràn dịch màng phổi"
+        pages: [112, 131]
+        # Drug doses inside running text are cut out (owner, 2026-12-23).
+        skip:
+          - {page: 115, start: "• Lúc đầu khi chưa có kháng sinh đồ", end: "(20-50 triệu đơn vị/ngày tuỳ theo cân nặng)."}
+          - {page: 115, start: "+ Liều dùng các thuốc chống lao:", end: "• 2 HRZS (E)/4 RH."}
+          - {page: 115, start: "• Vitamine B6 25 mg/ngày", end: "của INH."}
+          - {page: 115, start: "• Bơm streptokinase 100.000", end: "kể từ lần bơm đầu tiên."}
+          - {page: 126, start: "+ 2 tháng tấn công hàng ngày", end: "liều tương tự như trên: rifampixin, rimifon."}
+      - {topic: tran-khi, label: "Tràn khí màng phổi", pages: [132, 142]}
+      - topic: tran-dich
+        label: "Tràn mủ màng phổi"
+        pages: [143, 148]
+        # Drug doses inside running text are cut out (owner, 2026-12-23).
+        skip:
+          - {page: 144, start: "+ Tiến hành: sau khi rửa màng phổi, lấy 100.000", end: "hút liên tục với hệ thống dẫn lưu kín."}
+          - {page: 146, start: "+ Penicilin G 10 - 50 triệu", end: "chia 3 lần/ngày kết hợp với kháng sinh khác."}
+      - topic: not-khoi
+        label: "Ung thư phế quản (khối u ở phổi)"
+        pages: [149, 155]
+        # Drug doses inside running text are cut out (owner, 2026-12-23).
+        skip:
+          - {page: 153, start: "♦ Ho khan: Terpin codein", end: "acetylcystein 200 mg x 3 lần/ngày."}
+          - {page: 153, start: "+ Transamin 250 mg", end: "khi có suy hô hấp mạn)."}
+          - {page: 153, start: "♦ Đau ngực: cho các loại giảm đau", end: "Liều 10 - 120 mg/ngày."}
+          - {page: 154, start: "- Corticoid: Depersolon", end: "(kết hợp thuốc chống đông)."}
+  - id: byt-1493-icu-2015
+    title: "Hướng dẫn chẩn đoán và xử trí hồi sức tích cực (QĐ 1493/QĐ-BYT, 2015). Bộ Y tế"
+    url: https://benhvienlaokhoa.vn/media/lib/05-04-2021/7hdhisccpcu.pdf
+    licence: "Văn bản hành chính"
+    issued: "2015"
+    file: _general/byt-1493-icu-2015.pdf
+    sha256: 2ae521269f62806407e5ec1574351403089224c2c6a54a8bda5c8d9a2a49dbda
+    rights: confirmed
+    rights_basis: "Văn bản hành chính của Bộ Y tế (Luật SHTT, Điều 15); chủ dự án đồng ý dùng 2026-12-23"
+    replace: {"ƣ": "ư", "Ƣ": "Ư"}
+    sections:
+      - {topic: phu-phoi, label: "Phù phổi không do tim (ARDS)", pages: [29, 35]}
+      - {topic: tran-khi, label: "Tràn khí màng phổi khi thở máy", pages: [36, 39]}
+  - id: byt-1857-heart-failure-2022
+    title: "Hướng dẫn chẩn đoán và điều trị suy tim cấp và mạn (QĐ 1857/QĐ-BYT, 2022). Bộ Y tế"
+    url: https://kcb.vn/upload/2005611/20220722/1857_Huong_dan_suy_tim_signed_8e519ed3f9.pdf
+    licence: "Văn bản hành chính"
+    issued: "2022"
+    file: cardiomegaly-heart-failure/1857_Huong_dan_suy_tim_signed_8e519ed3f9.pdf
+    sha256: 8a29f92a35d497bb75e5964d411767cff0c951bacb444b94295117857f4513b5
+    rights: confirmed
+    rights_basis: "Văn bản hành chính của Bộ Y tế (Luật SHTT, Điều 15); chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: tim-to, label: "Tim to và suy tim", pages: [6, 11]}
+      - {topic: tim-to, label: "Tim to và suy tim", pages: [18, 18]}
+      - topic: tim-to
+        label: "Tim to và suy tim"
+        pages: [20, 24]
+        # Drug doses inside running text are cut out (owner, 2026-12-23).
+        skip:
+          - {page: 23, start: "- Liều khởi đầu furosemid", end: "kháng lợi tiểu."}
+          - {page: 24, start: "Hình 7. Phác đồ sử dụng lợi tiểu", end: "bệnh nhân suy chức năng thận nặng."}
+  - id: byt-2131-copd-2026
+    title: "Hướng dẫn chẩn đoán và điều trị bệnh phổi tắc nghẽn mạn tính (QĐ 2131/QĐ-BYT, 2026). Bộ Y tế"
+    url: https://bvdkbaclieu.gov.vn/upload/1000079/20260807/804_Quyet-dinh-2131-QD-BYT_3a0b4fb756.pdf
+    licence: "Văn bản hành chính"
+    issued: "2026-07-14"
+    file: emphysema-copd/byt-2131-copd-2026.pdf
+    sha256: 3cdd2df54187a017a6fb06b54d66268e12e17cf41fde823c7eb7f9965d7f6c16
+    rights: confirmed
+    rights_basis: "Văn bản hành chính của Bộ Y tế (Luật SHTT, Điều 15); chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: khi-phe-thung, label: "Khí phế thũng và COPD", pages: [11, 19]}
+      - {topic: khi-phe-thung, label: "Khí phế thũng và COPD", pages: [26, 33]}
+      - {topic: khi-phe-thung, label: "Khí phế thũng và COPD", pages: [59, 65]}
+  # Typed from the scan (PDF p. 2-3, 8-9).
+  - id: byt-4825-nsclc-2018
+    title: "Hướng dẫn chẩn đoán và điều trị ung thư phổi không tế bào nhỏ (QĐ 4825/QĐ-BYT, 2018). Bộ Y tế"
+    url: https://benhvienphuongdong.vn/public/uploads/thu-vien-file/van-ban-chuyen-mon-ngoai-ung-buou/4825-2018-hddt-ung-thu-phoi-khong-te-bao-nho.pdf
+    licence: "Văn bản hành chính"
+    issued: "2018-08-06"
+    file: transcripts/byt-4825.md
+    sha256: fb6725789f5f22cec02e74ccfa70c4c65da2f48a35c76e4d9fd640ba5a99c998
+    rights: confirmed
+    rights_basis: "Văn bản hành chính của Bộ Y tế (Luật SHTT, Điều 15); chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: not-khoi, label: "Nốt và khối ở phổi (ung thư phổi)", pages: [2, 3]}
+      - topic: not-khoi
+        label: "Nốt và khối ở phổi"
+        pages: [8, 9]
+        keep_together:
+          - {page: 8, start: "Bảng: Đánh giá nguy cơ ác tính", end: "Nốt tăng kích thước rõ"}
+          - {page: 9, start: "Sơ đồ xử trí tổn thương nốt phổi", end: "cho kết quả ác tính: điều trị phẫu thuật."}
+  - id: byt-1904-icu-procedures-2014
+    title: "Quy trình kỹ thuật hồi sức cấp cứu và chống độc (QĐ 1904/QĐ-BYT, 2014). Bộ Y tế"
+    url: https://kcb.vn/upload/2005611/20210723//H%E1%BB%93i-s%E1%BB%A9c-c%E1%BA%A5p-c%E1%BB%A9u-Ch%E1%BB%91ng-%C4%91%E1%BB%99c.pdf
+    licence: "Văn bản hành chính"
+    issued: "2014"
+    file: _general/byt-1904-icu-procedures-2014.pdf
+    sha256: 4e735a3ad75250ac37e86b01a2b265b56393ffb5c80c0b81fb0d801122b5d290
+    rights: confirmed
+    rights_basis: "Văn bản hành chính của Bộ Y tế (Luật SHTT, Điều 15); chủ dự án đồng ý dùng 2026-12-23"
+    replace: {"ƣ": "ư", "Ƣ": "Ư", "Ö": "Ú", "HÕA": "HÒA"}
+    sections:
+      - {topic: xep-phoi, label: "Xẹp phổi", pages: [42, 43], only: "xẹp phổi"}
+      - {topic: xep-phoi, label: "Xẹp phổi", pages: [63, 63], only: "xẹp phổi"}
+      - {topic: xep-phoi, label: "Xẹp phổi", pages: [75, 75], only: "xẹp phổi"}
+      - {topic: xep-phoi, label: "Xẹp phổi (nội soi phế quản khi thở máy)", pages: [179, 181]}
+  - id: mdpi-zanza-2023
+    title: "Zanza C. và cộng sự, Cardiogenic Pulmonary Edema in Emergency Medicine, 2023, CC BY 4.0"
+    url: https://www.mdpi.com/2543-6031/91/5/34
+    licence: "CC BY 4.0"
+    issued: "2023"
+    file: pulmonary-edema/mdpi-zanza-cardiogenic-pulmonary-edema-2023.pdf
+    sha256: 071e3e39b92128aa478fa81813c39358738e5666a0ec3ae931673ab4de57fdbf
+    rights: confirmed
+    rights_basis: "CC BY 4.0, ghi tác giả và giấy phép; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: phu-phoi, label: "Phù phổi cấp do tim", pages: [2, 11]}
+      - {topic: phu-phoi, label: "Phù phổi cấp do tim", pages: [14, 14]}
+  - id: nhlbi-pneumonia
+    title: "Pneumonia. Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/pneumonia
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: pneumonia/nhlbi-pneumonia.html
+    sha256: bff306ebd2f3aee7fa49d3857d9511d5366175f90bf35c354956ad194808f7c8
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: viem-phoi, label: "Viêm phổi"}
+  - id: nhlbi-pneumonia-symptoms
+    title: "Pneumonia (symptoms). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/pneumonia/symptoms
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: pneumonia/nhlbi-pneumonia-symptoms.html
+    sha256: b48e3aaad5a38e28c8ae115f08925a803cc646216139671fb875da7f68fe1e60
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: viem-phoi, label: "Viêm phổi"}
+  - id: nhlbi-pneumonia-diagnosis
+    title: "Pneumonia (diagnosis). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/pneumonia/diagnosis
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: pneumonia/nhlbi-pneumonia-diagnosis.html
+    sha256: d984e26aad690c84cc5bfe7cfd55a9d4140b6409fc3c081c7e7d52a57f41036d
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: viem-phoi, label: "Viêm phổi"}
+  - id: nhlbi-pneumonia-causes
+    title: "Pneumonia (causes). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/pneumonia/causes
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: pneumonia/nhlbi-pneumonia-causes.html
+    sha256: d6d8483529e9fa6a1aea95da7853c35fde9129d9af7a80fe2f882997715217e0
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: viem-phoi, label: "Viêm phổi"}
+  - id: nhlbi-pneumonia-prevention
+    title: "Pneumonia (prevention). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/pneumonia/prevention
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: pneumonia/nhlbi-pneumonia-prevention.html
+    sha256: de6320e16111ea4b77fa74d70593ca790f032b5cbafb3095f820f10f68b6a3b5
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: viem-phoi, label: "Viêm phổi"}
+  - id: nhlbi-pneumonia-treatment
+    title: "Pneumonia (treatment). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/pneumonia/treatment
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: pneumonia/nhlbi-pneumonia-treatment.html
+    sha256: d9738c19cdf2717b17a68055fcc06970d52a691d7b3029fa4a9c0a1c49784b26
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: viem-phoi, label: "Viêm phổi"}
+  - id: nhlbi-pneumonia-recovery
+    title: "Pneumonia (recovery). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/pneumonia/recovery
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: pneumonia/nhlbi-pneumonia-recovery.html
+    sha256: 179be1b02492311d18c8e0ce432738684d9c8cd17f86e3810988d5550ae7ada6
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: viem-phoi, label: "Viêm phổi"}
+  - id: medlineplus-pneumonia
+    title: "Pneumonia. Nguồn: MedlinePlus, National Library of Medicine"
+    url: https://medlineplus.gov/pneumonia.html
+    licence: "public domain"
+    file: pneumonia/medlineplus-pneumonia.html
+    sha256: 80dd97a2d830a8de29ae2556af46a22cdc59a5a98ce71cfb4a1a3deff83ebf6b
+    rights: confirmed
+    rights_basis: "MedlinePlus topic summary, public domain; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: viem-phoi, label: "Viêm phổi"}
+  - id: nhlbi-pleural-disorders
+    title: "Pleural disorders. Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/pleural-disorders
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: pleural-effusion/nhlbi-pleural-disorders.html
+    sha256: f913bbdfa33042424f5e72fe6113c081ef6837eebe178c2164b1e3a1de88b342
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: tran-dich, label: "Tràn dịch màng phổi"}
+  - id: nhlbi-pleural-disorders-causes
+    title: "Pleural disorders (causes). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/pleural-disorders/causes
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: pleural-effusion/nhlbi-pleural-disorders-causes.html
+    sha256: b44c9101485c61068d1e427270cc0a088e6a8d2eeb658b0ff56197ab6ca06851
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: tran-dich, label: "Tràn dịch màng phổi"}
+  - id: nhlbi-pleural-disorders-symptoms
+    title: "Pleural disorders (symptoms). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/pleural-disorders/symptoms
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: pleural-effusion/nhlbi-pleural-disorders-symptoms.html
+    sha256: a2a4fa78c4569660e18e783080a0d6870fdeb947413a85be973901456263804e
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: tran-dich, label: "Tràn dịch màng phổi"}
+  - id: nhlbi-pleural-disorders-diagnosis
+    title: "Pleural disorders (diagnosis). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/pleural-disorders/diagnosis
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: pleural-effusion/nhlbi-pleural-disorders-diagnosis.html
+    sha256: 36646d438a06ab541a3883eec66774979c7c3269440752e111adb949c8d9a744
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: tran-dich, label: "Tràn dịch màng phổi"}
+  - id: nhlbi-pleural-disorders-treatment
+    title: "Pleural disorders (treatment). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/pleural-disorders/treatment
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: pleural-effusion/nhlbi-pleural-disorders-treatment.html
+    sha256: 90e048a4f7ef15f144275bd5e53fdd0fffdffe7cf619f955d96e087dfea7e586
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: tran-dich, label: "Tràn dịch màng phổi"}
+  - id: nhlbi-pleural-disorders-types
+    title: "Pleural disorders (types). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/pleural-disorders/types
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: pleural-effusion/nhlbi-pleural-disorders-types.html
+    sha256: eb8821d800cab1eb4daca9d0fa62b074df424f630a797561258ce8276147f728
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: tran-dich, label: "Tràn dịch màng phổi"}
+  - id: nhlbi-pleural-disorders-recovery
+    title: "Pleural disorders (recovery). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/pleural-disorders/recovery
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: pleural-effusion/nhlbi-pleural-disorders-recovery.html
+    sha256: 0350022c6eb07cf81dd070d08d9979b297665d1db75c309f5ebc6216ad3bc655
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: tran-khi, label: "Tràn khí màng phổi"}
+  - id: medlineplus-pleural-disorders
+    title: "Pleural disorders. Nguồn: MedlinePlus, National Library of Medicine"
+    url: https://medlineplus.gov/pleuraldisorders.html
+    licence: "public domain"
+    file: pleural-effusion/medlineplus-pleural-disorders.html
+    sha256: 55a35ff07bf0dc03b986415638f7ba55071b141c424814ae7f12d409c8b3aa92
+    rights: confirmed
+    rights_basis: "MedlinePlus topic summary, public domain; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: tran-dich, label: "Bệnh màng phổi (tràn dịch, tràn khí)"}
+  - id: nhlbi-heart-failure
+    title: "Heart failure. Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/heart-failure
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: cardiomegaly-heart-failure/nhlbi-heart-failure.html
+    sha256: 2ecde790991f26426ea2964a49b42c9d7ab1ec5f0b7259f6c26097846ad6e6f2
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: tim-to, label: "Tim to và suy tim"}
+  - id: nhlbi-heart-failure-symptoms
+    title: "Heart failure (symptoms). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/heart-failure/symptoms
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: cardiomegaly-heart-failure/nhlbi-heart-failure-symptoms.html
+    sha256: 604f4bcaf630c7e0ae0c4b92fcd1876313e0db92e3282121dac8c630bd519f1b
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: tim-to, label: "Tim to và suy tim"}
+  - id: nhlbi-heart-failure-diagnosis
+    title: "Heart failure (diagnosis). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/heart-failure/diagnosis
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: cardiomegaly-heart-failure/nhlbi-heart-failure-diagnosis.html
+    sha256: 01af8f204d29b4d56ab8bb835b03d6820b2d01a1d773b5de3bf2e5de6f707c9c
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: tim-to, label: "Tim to và suy tim"}
+  - id: nhlbi-heart-failure-causes
+    title: "Heart failure (causes). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/heart-failure/causes
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: cardiomegaly-heart-failure/nhlbi-heart-failure-causes.html
+    sha256: dc8aa0676a48dc30550f0c0b1fcf23bc4138c4ff70c10b6565cd9f16ada70c75
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    replace: {", [DEF]": ""}
+    sections:
+      - {topic: tim-to, label: "Tim to và suy tim"}
+  - id: nhlbi-heart-failure-treatment
+    title: "Heart failure (treatment). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/heart-failure/treatment
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: cardiomegaly-heart-failure/nhlbi-heart-failure-treatment.html
+    sha256: 6abdfafdfc81379f2a4ba3f746c00793f6576aee1650273452d2999104c1b6b3
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: tim-to, label: "Tim to và suy tim"}
+  - id: nhlbi-heart-failure-living-with
+    title: "Heart failure (living with). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/heart-failure/living-with
+    licence: "public domain"
+    issued: "2022-03-24"
+    file: cardiomegaly-heart-failure/nhlbi-heart-failure-living-with.html
+    sha256: 745f28d9f1f49264312222730fb71754c217ada6eca270b76a2f1842c8db9d84
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: tim-to, label: "Tim to và suy tim"}
+  - id: nhlbi-copd
+    title: "COPD. Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/copd
+    licence: "public domain"
+    issued: "2024-11-08"
+    file: emphysema-copd/nhlbi-copd.html
+    sha256: 50bcbd07f5eb8f7a6d8d4f6df08ec63fbbca4212917f43d2d1d1bf0e465400d5
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: khi-phe-thung, label: "Khí phế thũng và COPD"}
+  - id: nhlbi-copd-symptoms
+    title: "COPD (symptoms). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/copd/symptoms
+    licence: "public domain"
+    issued: "2024-10-04"
+    file: emphysema-copd/nhlbi-copd-symptoms.html
+    sha256: 3a95cb0b2817c98a7bf40e47137642c084239fe76d9e1841f5ae302f394b756d
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: khi-phe-thung, label: "Khí phế thũng và COPD"}
+  - id: nhlbi-copd-diagnosis
+    title: "COPD (diagnosis). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/copd/diagnosis
+    licence: "public domain"
+    issued: "2024-10-04"
+    file: emphysema-copd/nhlbi-copd-diagnosis.html
+    sha256: a5563e8cb3ab9e4ef43d2a7bbb685676c4163ee5642774125223fc3e37c1011b
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: khi-phe-thung, label: "Khí phế thũng và COPD"}
+  - id: nhlbi-copd-causes
+    title: "COPD (causes). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/copd/causes
+    licence: "public domain"
+    issued: "2024-10-04"
+    file: emphysema-copd/nhlbi-copd-causes.html
+    sha256: 3d913ec054512f949341e60310602146c0ea3a680d2fb2c330571db11ded25a3
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: khi-phe-thung, label: "Khí phế thũng và COPD"}
+  - id: nhlbi-copd-prevention
+    title: "COPD (prevention). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/copd/prevention
+    licence: "public domain"
+    issued: "2024-10-06"
+    file: emphysema-copd/nhlbi-copd-prevention.html
+    sha256: 20d31d84d0987b5b785c48c3270ae7a7ecdd73c6c64e0c913489b1efb74a0d59
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: khi-phe-thung, label: "Khí phế thũng và COPD"}
+  - id: nhlbi-copd-treatment
+    title: "COPD (treatment). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/copd/treatment
+    licence: "public domain"
+    issued: "2024-10-06"
+    file: emphysema-copd/nhlbi-copd-treatment.html
+    sha256: a6efaab48dae0891b3119e4444372c52267d6ed009274684525d35f1176d8297
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: khi-phe-thung, label: "Khí phế thũng và COPD"}
+  - id: nhlbi-copd-living-with
+    title: "COPD (living with). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/copd/living-with
+    licence: "public domain"
+    issued: "2024-10-06"
+    file: emphysema-copd/nhlbi-copd-living-with.html
+    sha256: b7d73e98fafc6a11175cb8f13f2c39d3b8b4b3445182ca1243a52e21222c9442
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: khi-phe-thung, label: "Khí phế thũng và COPD"}
+  - id: nhlbi-copd-women
+    title: "COPD (women). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/copd/women
+    licence: "public domain"
+    issued: "2024-10-06"
+    file: emphysema-copd/nhlbi-copd-women.html
+    sha256: 098fe344142d2cf8ba1b6e8f03dd80b7a72b491b998ecf9c65d1976edae9bae7
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: khi-phe-thung, label: "Khí phế thũng và COPD"}
+  - id: medlineplus-collapsed-lung
+    title: "Collapsed lung. Nguồn: MedlinePlus, National Library of Medicine"
+    url: https://medlineplus.gov/collapsedlung.html
+    licence: "public domain"
+    file: pneumothorax/medlineplus-collapsed-lung.html
+    sha256: ac94e1c83906e369651e3a8293ce4aa71f10addd1fb05ba06033495725fde6f6
+    rights: confirmed
+    rights_basis: "MedlinePlus topic summary, public domain; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: xep-phoi, label: "Xẹp phổi"}

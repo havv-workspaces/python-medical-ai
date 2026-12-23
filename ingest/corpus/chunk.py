@@ -41,6 +41,7 @@ class _Block:
 
 def chunks(doc: Document, section: Section, pages: list[tuple[int | None, str]]) -> list[Chunk]:
     text, starts, numbers = _flatten(section, pages)
+    text, starts = _skip(doc, section, text, starts, numbers)
 
     def page_at(position: int) -> int | None:
         return numbers[bisect_right(starts, position) - 1]
@@ -59,7 +60,7 @@ def chunks(doc: Document, section: Section, pages: list[tuple[int | None, str]])
             passage = f"{first_line}\n{body}"
             if block.kept and len(passage) > MAX_KEPT:
                 raise ChunkError(f"{doc.id} page {page_at(start)}: kept-together text is over {MAX_KEPT} characters")
-            if not section.only or section.only.lower() in passage.lower():
+            if not section.only or section.only.lower() in body.lower():
                 result.append(Chunk(doc.id, section.topic, block.heading, page_at(start), page_at(end - 1), passage))
     return result
 
@@ -77,19 +78,34 @@ def _flatten(section: Section, pages):
     return "\n".join(parts), starts, numbers
 
 
+def _find(doc, span, text, starts, numbers) -> tuple[int, int]:
+    """Where `span` is, searching from the top of its page; its end phrase is part of it."""
+    page = starts[numbers.index(span.page)] if span.page in numbers else None
+    start = text.find(span.start, page) if page is not None else -1
+    end = text.find(span.end, start) if start >= 0 else -1
+    if end < 0:
+        raise ChunkError(f"{doc.id} page {span.page}: {span.start!r} … {span.end!r} not found")
+    return start, end + len(span.end)
+
+
+def _skip(doc, section, text, starts, numbers) -> tuple[str, list[int]]:
+    """Cuts the skipped spans out and moves the page starts back with the text."""
+    for span in section.skip:
+        start, end = _find(doc, span, text, starts, numbers)
+        # A cut of whole lines takes its line break too, so the next text keeps its own page.
+        if (start == 0 or text[start - 1] == "\n") and text[end : end + 1] == "\n":
+            end += 1
+        text = text[:start] + text[end:]
+        starts = [at - max(0, min(at, end) - start) for at in starts]
+    return text, starts
+
+
 def _blocks(doc, section, text, starts, numbers) -> list[_Block]:
     headings = {}
     for match in re.finditer(r"[^\n]+", text):
         if is_heading(match[0]) or is_title(match[0]):
             headings[match.start()] = match[0].removeprefix("## ")
-    kept = []
-    for span in section.keep_together:
-        page = starts[numbers.index(span.page)] if span.page in numbers else None
-        start = text.find(span.start, page) if page is not None else -1
-        end = text.find(span.end, start) if start >= 0 else -1
-        if end < 0:
-            raise ChunkError(f"{doc.id} page {span.page}: {span.start!r} … {span.end!r} not found")
-        kept.append((start, end + len(span.end)))
+    kept = [_find(doc, span, text, starts, numbers) for span in section.keep_together]
 
     cuts = sorted({0, len(text), *headings, *(edge for span in kept for edge in span)})
     blocks, heading = [], None

@@ -17,7 +17,7 @@ BROKEN = "ƣƢÖ\ufffd"
 BULLET = re.compile(r"^([-+•♦○*]\s|Bảng\s+\d)")
 NUMBERED = re.compile(r"^(?:CHƯƠNG \d+\.?|[IVX]+\.|\d+(?:\.\d+)*\.)\s*(.)")
 REFERENCES = re.compile(r"(?i)^\W*(\d+\.\s*)?(tài liệu tham khảo|references)\s*:?$")
-EDGE_PAGES = 3  # a first or last line on this many pages is a header or footer
+EDGE_PAGES = 3  # a header or footer is on at least this many pages, and on half of them
 MAX_HEADING = 110
 
 
@@ -80,16 +80,19 @@ def _continues(previous: str, line: str) -> bool:
 
 
 def drop_running_lines(pages: list[str]) -> list[str]:
-    """Drops headers and footers: first or last lines that repeat, whatever their numbers."""
+    """Drops headers and footers: first or last lines on most pages, whatever their numbers."""
     split = [[line.strip() for line in page.splitlines() if line.strip()] for page in pages]
     split = [_without_page_number(lines) for lines in split]
     seen: dict[str, int] = {}
     for lines in split:
         for edge in {re.sub(r"\d+", "", line) for line in (lines[:1] + lines[-1:])}:
             seen[edge] = seen.get(edge, 0) + 1
+    needed = max(EDGE_PAGES, len(split) // 2)
     for lines in split:
         for index in (-1, 0):
-            if lines and seen.get(re.sub(r"\d+", "", lines[index]), 0) >= EDGE_PAGES:
+            if not lines or seen.get(re.sub(r"\d+", "", lines[index]), 0) < needed:
+                continue
+            if not (REFERENCES.match(lines[index]) or is_heading(lines[index]) or is_title(lines[index])):
                 del lines[index]
     return ["\n".join(lines) for lines in split]
 

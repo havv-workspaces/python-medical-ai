@@ -82,3 +82,13 @@ def test_lines_repeated_at_page_edges_are_dropped():
 def test_lines_seen_on_two_pages_stay():
     pages = ["2. CHẨN ĐOÁN\nmột", "2. CHẨN ĐOÁN\nhai"]
     assert drop_running_lines(pages) == pages
+
+
+def test_headings_at_page_edges_are_never_running_lines():
+    pages = [f"TÀI LIỆU THAM KHẢO\nbody {n}\n1. ĐẠI CƯƠNG" for n in (1, 2, 3)]
+    assert drop_running_lines(pages) == pages
+
+
+def test_a_line_on_a_few_of_many_pages_stays():
+    pages = [f"đầu {w}\n- Viêm phổi." for w in "abc"] + [f"trang {w}\ncuối {w}" for w in "defghij"]
+    assert drop_running_lines(pages) == pages

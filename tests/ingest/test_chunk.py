@@ -7,7 +7,7 @@ DOC = Document("byt-x", "X", "https://example.org", "pd", None, "x.pdf", "", "co
 
 
 def section(**changes):
-    values = {"topic": "viem-phoi", "label": "Viêm phổi", "pages": None, "only": None, "keep_together": []}
+    values = {"topic": "viem-phoi", "label": "Viêm phổi", "pages": None, "only": None, "keep_together": [], "skip": []}
     return Section(**{**values, **changes})
 
 
@@ -116,3 +116,29 @@ def test_every_word_of_the_section_is_in_some_chunk():
     out = chunks(DOC, section(keep_together=[Span(1, "Bảng 1", "hết")]), [(1, text)])
     together = "\n".join(c.text for c in out).split()
     assert set(text.split()) <= set(together)
+
+
+def test_only_looks_past_the_label():
+    out = chunks(DOC, section(label="Xẹp phổi", only="xẹp phổi"), [(1, f"1. MỘT\n{words('a', 60)}")])
+    assert out == []
+
+
+def test_skipped_text_is_left_out_across_pages():
+    pages = [(1, f"1. MỘT\n{words('a', 60)}\nLiều: 5 mg"), (2, f"mỗi ngày. Hết liều\n{words('b', 60)}"), (3, words("c", 20))]
+    out = chunks(DOC, section(skip=[Span(1, "Liều:", "Hết liều")]), pages)
+    together = "\n".join(c.text for c in out)
+    assert "mg" not in together and "mỗi ngày" not in together
+    assert "a00059" in together and "b00000" in together
+    assert (out[0].page_start, out[-1].page_end) == (1, 3)
+
+
+def test_page_numbers_follow_the_text_after_a_skip():
+    pages = [(1, f"{words('x', 300)}\nhết."), (2, f"1. HAI\n{words('b', 60)}")]
+    out = chunks(DOC, section(skip=[Span(1, "x00000", "hết.")]), pages)
+    [chunk] = out
+    assert (chunk.page_start, chunk.page_end, chunk.heading) == (2, 2, "1. HAI")
+
+
+def test_skipped_text_that_is_not_found_is_an_error():
+    with pytest.raises(ChunkError, match="byt-x.*1.*not found"):
+        chunks(DOC, section(skip=[Span(1, "Liều", "hết")]), [(1, "chữ.")])

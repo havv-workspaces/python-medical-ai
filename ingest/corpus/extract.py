@@ -30,7 +30,8 @@ def pages(doc: Document, root: Path) -> list[tuple[int | None, str]]:
         return _wanted(doc, list(numbered), join=False)
     pdf = pdfium.PdfDocument(path)
     try:
-        raw = [page.get_textpage().get_text_range() for page in pdf]
+        # Only what is on the page: some PDFs keep a second, hidden copy of their text outside it.
+        raw = [page.get_textpage().get_text_bounded() for page in pdf]
     finally:
         pdf.close()
     return _wanted(doc, list(enumerate(drop_references(drop_running_lines(raw)), 1)), join=True)

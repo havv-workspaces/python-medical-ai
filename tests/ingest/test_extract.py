@@ -103,3 +103,9 @@ def test_nhlbi_side_menu_and_promo_cards_are_left_out(tmp_path):
         encoding="utf-8",
     )
     assert pages(document("a.html"), tmp_path) == [(None, "Pneumonia is an infection.")]
+
+
+def test_pdf_text_outside_the_page_is_left_out(tmp_path):
+    # The second line sits above the 200-point page: a reader never sees it.
+    make_pdf(tmp_path / "a.pdf", ["seen ) Tj 0 300 Td (hidden"])
+    assert pages(document("a.pdf", [(1, 1)]), tmp_path) == [(1, "seen")]

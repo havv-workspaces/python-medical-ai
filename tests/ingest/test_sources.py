@@ -37,11 +37,13 @@ def test_a_confirmed_document_is_read(make):
     [document] = load(*make(sections=[{
         "topic": "xep-phoi", "label": "Xẹp phổi", "pages": [2, 2], "only": "xẹp phổi",
         "keep_together": [{"page": 2, "start": "Bảng 1", "end": "cuối"}],
+        "skip": [{"page": 2, "start": "Liều", "end": "ngày."}],
     }], replace={"ƣ": "ư"}))
     assert (document.id, document.replace) == ("a", {"ƣ": "ư"})
     [section] = document.sections
     assert (section.topic, section.pages, section.only) == ("xep-phoi", (2, 2), "xẹp phổi")
     assert (section.keep_together[0].page, section.keep_together[0].start) == (2, "Bảng 1")
+    assert section.skip[0].end == "ngày."
 
 
 @pytest.mark.parametrize("rights", ["pending", "denied"])
@@ -80,3 +82,11 @@ def test_the_same_id_twice_is_refused(make):
     path.write_text(text + text.split("documents:\n", 1)[1], encoding="utf-8")
     with pytest.raises(SourceError, match="twice"):
         load(path, root, topics)
+
+
+def test_a_transcript_is_found_beside_documents_yaml(make, tmp_path):
+    path, _, topics = make(file="transcripts/t.md", sha256=hashlib.sha256(b"typed").hexdigest())
+    (tmp_path / "transcripts").mkdir()
+    (tmp_path / "transcripts" / "t.md").write_bytes(b"typed")
+    [document] = load(path, tmp_path / "elsewhere", topics)
+    assert (tmp_path / "elsewhere" / document.file).read_bytes() == b"typed"
