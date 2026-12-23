@@ -46,9 +46,11 @@ def chunks(doc: Document, section: Section, pages: list[tuple[int | None, str]])
     def page_at(position: int) -> int | None:
         return numbers[bisect_right(starts, position) - 1]
 
+    headings = _headings(text)
     result = []
-    for block in _blocks(doc, section, text, starts, numbers):
-        first_line = f"{section.label}: {block.heading}" if block.heading else section.label
+    for block in _blocks(doc, section, text, starts, numbers, headings):
+        names = [name for name in (_parent(headings, block), block.heading) if name]
+        first_line = f"{section.label}: {' › '.join(names)}" if names else section.label
         for start, end in _pieces(text, block, first_line):
             body = text[start:end].strip()
             # The heading is already on the first line.
@@ -100,11 +102,29 @@ def _skip(doc, section, text, starts, numbers) -> tuple[str, list[int]]:
     return text, starts
 
 
-def _blocks(doc, section, text, starts, numbers) -> list[_Block]:
-    headings = {}
-    for match in re.finditer(r"[^\n]+", text):
-        if is_heading(match[0]) or is_title(match[0]):
-            headings[match.start()] = match[0].removeprefix("## ")
+def _headings(text: str) -> dict[int, str]:
+    """Every heading by its position, in order."""
+    lines = re.finditer(r"[^\n]+", text)
+    return {line.start(): line[0].removeprefix("## ") for line in lines if is_heading(line[0]) or is_title(line[0])}
+
+
+def _number(heading: str | None) -> list[str]:
+    """["2", "5", "2"] of "2.5.2. Chỉ định"; empty without a number."""
+    match = re.match(r"\d+(?:\.\d+)*(?=\.)", heading or "")
+    return match[0].split(".") if match else []
+
+
+def _parent(headings: dict[int, str], block: "_Block") -> str | None:
+    """The nearest heading above: the last one whose number is the longest beginning of the block's own."""
+    own, parent, depth = _number(block.heading), None, 0
+    for position, heading in headings.items():
+        number = _number(heading)
+        if position < block.end and depth <= len(number) < len(own) and number and own[: len(number)] == number:
+            parent, depth = heading, len(number)
+    return parent
+
+
+def _blocks(doc, section, text, starts, numbers, headings) -> list[_Block]:
     kept = [_find(doc, span, text, starts, numbers) for span in section.keep_together]
 
     cuts = sorted({0, len(text), *headings, *(edge for span in kept for edge in span)})
