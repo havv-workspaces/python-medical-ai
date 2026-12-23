@@ -211,6 +211,7 @@ dev = [
     { name = "nibabel" },
     { name = "pydicom" },
     { name = "pytest" },
+    { name = "scipy" },
 ]
 
 [package.metadata]
@@ -233,6 +234,7 @@ dev = [
     { name = "nibabel", specifier = ">=5.5.0" },
     { name = "pydicom", specifier = ">=3.0.2" },
     { name = "pytest" },
+    { name = "scipy", specifier = ">=1.18.1" },
 ]
 
 [[package]]

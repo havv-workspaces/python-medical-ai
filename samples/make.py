@@ -3,7 +3,8 @@
     uv run python samples/make.py <samples folder> out/samples
 
 The folder holds totalseg/s1100/ct.nii.gz (CC BY 4.0) and lidc-0001-ct/dcm (CC BY 3.0). Output: int16 HU
-NIfTI, gzip without a time stamp so that the same input gives the same bytes, header text fields empty.
+NIfTI, gzip without a time stamp or platform byte, header text fields empty. The same input gives the same
+bytes with the same zlib; another zlib build may compress differently, and then samples.lock is pinned again.
 """
 
 import gzip
@@ -21,11 +22,16 @@ LPS_TO_RAS = np.diag([-1.0, -1.0, 1.0, 1.0])
 def load_dicom(folder):
     """(columns, rows, slices) HU clipped to -1024..3071, and the voxel to RAS affine from the tags."""
     slices = [pydicom.dcmread(path) for path in Path(folder).glob("*.dcm")]
+    if len({s.SeriesInstanceUID for s in slices}) != 1:
+        raise ValueError(f"{folder}: expected the files of one series")
     orientation = np.array(slices[0].ImageOrientationPatient, float)
     along_row, along_column = orientation[:3], orientation[3:]
     normal = np.cross(along_row, along_column)
     position = lambda s: np.array(s.ImagePositionPatient, float)
     slices.sort(key=lambda s: float(position(s) @ normal))
+    steps = np.diff([position(s) @ normal for s in slices])
+    if not np.allclose(steps, steps.mean(), rtol=0.01):
+        raise ValueError(f"{folder}: slices are not evenly spaced (missing slices?)")
     volume = np.stack([s.pixel_array.T * float(s.RescaleSlope) + float(s.RescaleIntercept) for s in slices], -1)
     row_spacing, column_spacing = map(float, slices[0].PixelSpacing)
     lps = np.eye(4)
@@ -61,7 +67,10 @@ def write(path, volume, affine):
     image = nib.Nifti1Image(volume, affine)
     image.set_sform(affine, code=1)
     image.set_qform(affine, code=1)
-    Path(path).write_bytes(gzip.compress(image.to_bytes(), 9, mtime=0))
+    image.header.set_xyzt_units("mm")
+    packed = bytearray(gzip.compress(image.to_bytes(), 9, mtime=0))
+    packed[9] = 255  # "operating system: unknown", the same everywhere
+    Path(path).write_bytes(packed)
 
 
 def main(source, out):

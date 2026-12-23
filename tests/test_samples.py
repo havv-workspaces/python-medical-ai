@@ -3,6 +3,7 @@ import gzip
 import nibabel as nib
 import numpy as np
 import pydicom
+import pytest
 from pydicom.dataset import Dataset, FileMetaDataset
 from pydicom.uid import ExplicitVRLittleEndian
 
@@ -24,6 +25,7 @@ def series(folder):
         d.file_meta.TransferSyntaxUID = ExplicitVRLittleEndian
         d.file_meta.MediaStorageSOPClassUID = "1.2.840.10008.5.1.4.1.1.2"
         d.file_meta.MediaStorageSOPInstanceUID = f"1.2.3.{z + 1}"
+        d.SeriesInstanceUID = "1.2.4"
         d.Rows, d.Columns = pixels.shape
         d.SamplesPerPixel, d.PhotometricInterpretation = 1, "MONOCHROME2"
         d.BitsAllocated, d.BitsStored, d.HighBit, d.PixelRepresentation = 16, 16, 15, 0
@@ -77,8 +79,25 @@ def test_the_same_input_writes_the_same_bytes(tmp_path):
     first = (tmp_path / "a.nii.gz").read_bytes()
     assert first == (tmp_path / "b.nii.gz").read_bytes()
     assert first[4:8] == bytes(4)  # no time stamp
+    assert first[9] == 255  # the "operating system" byte of gzip differs between platforms
     assert b"SYNTHETIC" not in gzip.decompress(first)
     back = nib.load(tmp_path / "a.nii.gz")
     assert back.header["sform_code"] > 0 and back.get_data_dtype() == np.int16
+    assert back.header.get_xyzt_units()[0] == "mm"
     np.testing.assert_allclose(back.affine, affine)
     np.testing.assert_array_equal(np.asarray(back.dataobj), volume)
+
+
+def test_a_folder_with_a_hole_or_two_series_is_refused(tmp_path):
+    holed = tmp_path / "holed"
+    holed.mkdir()
+    (series(holed) / "3.dcm").unlink()  # the second slice
+    with pytest.raises(ValueError, match="evenly spaced"):
+        make.load_dicom(holed)
+    mixed = tmp_path / "mixed"
+    mixed.mkdir()
+    other = pydicom.dcmread(series(mixed) / "1.dcm")
+    other.SeriesInstanceUID = "1.2.9"
+    pydicom.dcmwrite(mixed / "1.dcm", other)
+    with pytest.raises(ValueError, match="one series"):
+        make.load_dicom(mixed)
