@@ -26,6 +26,8 @@ def pages(doc: Document, root: Path) -> list[tuple[int | None, str]]:
         return [(None, clean(_html(path.read_text(encoding="utf-8")), doc.replace, join=False))]
     if path.suffix == ".md":
         parts = PAGE_MARK.split(path.read_text(encoding="utf-8"))
+        if len(parts) == 1:  # copied from a web page: no page numbers
+            return [(None, clean(parts[0], doc.replace, join=False))]
         numbered = zip(map(int, parts[1::2]), parts[2::2])
         return _wanted(doc, list(numbered), join=False)
     pdf = pdfium.PdfDocument(path)

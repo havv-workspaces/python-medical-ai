@@ -486,3 +486,35 @@ documents:
     rights_basis: "MedlinePlus topic summary, public domain; chủ dự án đồng ý dùng 2026-12-23"
     sections:
       - {topic: xep-phoi, label: "Xẹp phổi"}
+  # Copied word for word: the dictionary page builds its text with JavaScript. About any nodule, not only the lung.
+  - id: nci-dictionary-nodule
+    title: "Nodule, NCI Dictionary of Cancer Terms. Nguồn: National Cancer Institute, NIH"
+    url: https://www.cancer.gov/publications/dictionaries/cancer-terms/def/nodule
+    licence: "public domain"
+    file: transcripts/nci-nodule.md
+    sha256: e1f6c5bca723fff9b6a7c07f46cf526bdcaa10736c47470d4ba43aceec50f032
+    rights: confirmed
+    rights_basis: "NCI text is public domain, credited, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: not-khoi, label: "Nốt và khối ở phổi"}
+  - id: nci-dictionary-mass
+    title: "Mass, NCI Dictionary of Cancer Terms. Nguồn: National Cancer Institute, NIH"
+    url: https://www.cancer.gov/publications/dictionaries/cancer-terms/def/mass
+    licence: "public domain"
+    file: transcripts/nci-mass.md
+    sha256: 29141b47dc5a8dbc205017184fd10ca5f4234333aa233d1d8c9d458caef8a80e
+    rights: confirmed
+    rights_basis: "NCI text is public domain, credited, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: not-khoi, label: "Nốt và khối ở phổi"}
+  - id: nhlbi-cardiomyopathy-types
+    title: "Cardiomyopathy (types). Nguồn: NHLBI, NIH"
+    url: https://www.nhlbi.nih.gov/health/cardiomyopathy/types
+    licence: "public domain"
+    issued: "2024-12-06"
+    file: cardiomegaly-heart-failure/nhlbi-cardiomyopathy-types.html
+    sha256: 96ecd357248f3c26fdb8f5cdef9c154d32585af9fa57b98e2806c8b5b19b2044
+    rights: confirmed
+    rights_basis: "NHLBI public domain content, unchanged; chủ dự án đồng ý dùng 2026-12-23"
+    sections:
+      - {topic: tim-to, label: "Tim to và suy tim"}

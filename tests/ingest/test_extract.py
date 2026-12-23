@@ -109,3 +109,8 @@ def test_pdf_text_outside_the_page_is_left_out(tmp_path):
     # The second line sits above the 200-point page: a reader never sees it.
     make_pdf(tmp_path / "a.pdf", ["seen ) Tj 0 300 Td (hidden"])
     assert pages(document("a.pdf", [(1, 1)]), tmp_path) == [(1, "seen")]
+
+
+def test_a_copied_text_without_page_marks_has_no_page_numbers(tmp_path):
+    (tmp_path / "t.md").write_text("Nodule: A growth or lump.\n", encoding="utf-8")
+    assert pages(document("t.md"), tmp_path) == [(None, "Nodule: A growth or lump.")]
