@@ -84,6 +84,8 @@ def export(out: Path = OUT) -> dict:
             member = next(n for n in archive.namelist() if n.rsplit("/", 1)[-1] == wanted and "3d_fullres" in n)
             (Path(tmp) / wanted).write_bytes(archive.read(member))
         net = load_model(Path(tmp))
+        # noise holds no airway, so here `difference` only bounds the rounding. No made-up picture is airway to the model:
+        # that no voxel changes side was compared on a real CT (MODELS.md).
         patch = torch.randn(TRACE, generator=torch.Generator().manual_seed(0))
         with torch.inference_mode():
             expected = Margin()(net(patch)).numpy()

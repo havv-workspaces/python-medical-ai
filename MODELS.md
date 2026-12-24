@@ -50,7 +50,9 @@ Limits:
 
 Limits:
 
-- FP16 rounds: up to 0.19 from PyTorch on margins of -54 to 7; no voxel changed side on the two patches compared.
+- FP16 rounds: up to 0.19 from PyTorch on margins of -54 to 7. No voxel changed side on one patch of a real CT
+  (AeroPath case 10, 2026-12-24, by hand). The check at export uses noise, which holds no airway: it bounds the
+  rounding only.
 - Measured by us on four AeroPath CTs (CC BY 4.0) at a 48x96x96 patch; see the app's benchmarks. Not an outside
   evaluation, and whether AeroPath is in the training data is not known.
 - Thick slices lose much of the tree (50 of 103 branches at 5 mm on one case). Thin branches may be missing or wrong.
