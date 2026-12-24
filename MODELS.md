@@ -18,3 +18,21 @@ Limits:
 - Not evaluated by us on an outside data set. The data sets above must not be used to evaluate it.
 - Scores are operating-point normalised: 0.5 is the threshold, not a probability of disease.
 - Several training data sets are released for research use only. Check their terms before any use beyond research and learning.
+
+## lobes-totalseg-v2
+
+| | |
+|---|---|
+| Source | TotalSegmentator v2, task `total` 3 mm (nnU-Net Dataset297), [release `v2.0.0-weights`](https://github.com/wasserth/TotalSegmentator/releases/tag/v2.0.0-weights), zip SHA-256 `0baa2c8de2975600eb31801dd5c1825cd2b356f794498659cf3348714c073394` |
+| Weights licence | Apache-2.0: the TotalSegmentator README names the `total` task (read 2026-12-23) |
+| Attribution | Wasserthal et al., "TotalSegmentator: robust segmentation of 104 anatomic structures in CT images", Radiology: Artificial Intelligence, 2023 |
+| Export | ONNX opset 17, FP16 weights with FP32 input and output, any patch size; 7 channels: other, LUL, LLL, RUL, RML, RLL, trachea. Conv3d rewritten as Conv2d (same numbers) |
+| File | 33,528,806 bytes, SHA-256 `7426664623b02b5a31b10b4d5ae5792d4443cf6d1bb002cbb1b45a21e78b5b54` |
+| Input | CT in Hounsfield units, 3 mm, closest RAS, clipped to [-1004, 1588], minus -50.387, over 503.392 |
+
+Limits:
+
+- Measured by us on four CTs of the TotalSegmentator dataset, at a 64x96x96 patch: lobe Dice 0.940 to 0.976, trachea
+  0.866 to 0.906. The labels are the dataset's own and the cases may be in its training set, so this is not an outside
+  evaluation.
+- Expected to be worse where the lung is badly diseased. A mask is not a finding.
