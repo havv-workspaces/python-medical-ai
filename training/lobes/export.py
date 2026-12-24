@@ -35,22 +35,25 @@ def sha256_of(path: Path) -> str:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def weights_zip() -> Path:
-    """The official release file, checked against its pinned hash before it gets the name that is read."""
-    path = CACHE_DIR / "Dataset297.zip"
+def fetch_zip(url: str, sha256: str, path: Path) -> Path:
+    """An official release file, checked against its pinned hash before it gets the name that is read."""
     if not path.exists():
-        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
         partial = path.with_suffix(".part")
-        with urllib.request.urlopen(URL, timeout=60) as response, partial.open("wb") as out:
+        with urllib.request.urlopen(url, timeout=60) as response, partial.open("wb") as out:
             shutil.copyfileobj(response, out)
-        if (digest := sha256_of(partial)) != SHA256:
+        if (digest := sha256_of(partial)) != sha256:
             partial.unlink()
-            raise RuntimeError(f"{URL}: SHA-256 {digest} does not match the pinned {SHA256}")
+            raise RuntimeError(f"{url}: SHA-256 {digest} does not match the pinned {sha256}")
         partial.replace(path)
-    elif (digest := sha256_of(path)) != SHA256:
+    elif (digest := sha256_of(path)) != sha256:
         path.unlink()
-        raise RuntimeError(f"{path}: SHA-256 {digest} did not match the pinned {SHA256}; the file is removed")
+        raise RuntimeError(f"{path}: SHA-256 {digest} did not match the pinned {sha256}; the file is removed")
     return path
+
+
+def weights_zip() -> Path:
+    return fetch_zip(URL, SHA256, CACHE_DIR / "Dataset297.zip")
 
 
 class SevenClasses(nn.Module):

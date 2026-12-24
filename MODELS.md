@@ -36,3 +36,21 @@ Limits:
   0.866 to 0.906. The labels are the dataset's own and the cases may be in its training set, so this is not an outside
   evaluation.
 - Expected to be worse where the lung is badly diseased. A mask is not a finding.
+
+## airway-totalseg-117
+
+| | |
+|---|---|
+| Source | TotalSegmentator, task `lung_vessels` (nnU-Net Dataset117), [release `v2.5.0-weights`](https://github.com/wasserth/TotalSegmentator/releases/tag/v2.5.0-weights), zip SHA-256 `bdd71e8cf8c38351cf82ead0f854b93b92ea39406633f5a9e85cc72a902fa56e` |
+| Weights licence | Apache-2.0: the TotalSegmentator README names the `lung_vessels` task (read 2026-12-24) |
+| Attribution | Wasserthal et al., "TotalSegmentator: robust segmentation of 104 anatomic structures in CT images", Radiology: Artificial Intelligence, 2023 |
+| Export | ONNX opset 17, FP16 weights with FP32 input and output, Conv3d rewritten as Conv2d; one output, `margin`: airway logit minus the best other logit; patch sides multiples of 16 x 32 x 32 |
+| File | 62,027,118 bytes, SHA-256 `f28aad5ecd6f7889febbdc7db8cb831ae624e7f66d3516f68674b5f9691af158` |
+| Input | `[1, 1, d, h, w]`, RAS z, y, x at 1.0 x 0.703125 x 0.703125 mm. CT in Hounsfield units, clipped to [-1024, 499], minus -302.0950927734375, over 412.8112487792969 |
+
+Limits:
+
+- FP16 rounds: up to 0.19 from PyTorch on margins of -54 to 7; no voxel changed side on the two patches compared.
+- Measured by us on four AeroPath CTs (CC BY 4.0) at a 48x96x96 patch; see the app's benchmarks. Not an outside
+  evaluation, and whether AeroPath is in the training data is not known.
+- Thick slices lose much of the tree (50 of 103 branches at 5 mm on one case). Thin branches may be missing or wrong.
