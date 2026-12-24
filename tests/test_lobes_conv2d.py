@@ -3,6 +3,7 @@
 import io
 
 import numpy as np
+import pytest
 import onnxruntime as ort
 import torch
 from torch import nn
@@ -40,3 +41,19 @@ def test_rewrite_matches_3d():
     session = ort.InferenceSession(buffer.getvalue(), providers=["CPUExecutionProvider"])
     got = session.run(None, {"input": x.numpy()})[0]
     assert np.abs(got - want.numpy()).max() < 1e-4
+
+
+@pytest.mark.parametrize(
+    "layer",
+    [
+        nn.Conv3d(1, 2, 3, dilation=2),
+        nn.Conv3d(1, 2, 3, padding=1, padding_mode="reflect"),
+        nn.Conv3d(2, 2, 3, groups=2),
+        nn.ConvTranspose3d(1, 2, 2, 2, output_padding=1),
+        nn.ConvTranspose3d(1, 2, 2, 2, padding=1),
+    ],
+    ids=["dilation", "padding_mode", "groups", "output_padding", "padding"],
+)
+def test_rewrite_refuses_what_it_would_change(layer):
+    with pytest.raises(ValueError):
+        rewrite(nn.Sequential(layer))

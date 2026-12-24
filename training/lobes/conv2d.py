@@ -1,6 +1,7 @@
 """Every Conv3d and ConvTranspose3d becomes Conv2d work over the depth slices, with the same numbers and no size written
 into the traced graph. ONNX Runtime Web runs the 2D convolutions on WebGPU many times faster than the 3D ones, and one
-export at a tiny patch then serves every patch size."""
+export at a tiny patch then serves every patch size the network itself takes (for a U-Net with four poolings, every
+side a multiple of 16)."""
 
 import torch
 from torch import nn
@@ -11,6 +12,8 @@ class Conv3dAsConv2d(nn.Module):
 
     def __init__(self, c: nn.Conv3d):
         super().__init__()
+        if c.groups != 1 or c.dilation != (1, 1, 1) or c.padding_mode != "zeros" or isinstance(c.padding, str):
+            raise ValueError(f"not rewritten: {c}")
         self.depth, height, width = c.kernel_size
         self.stride, self.pad = c.stride[0], c.padding[0]
         self.parts = nn.ModuleList()
@@ -39,8 +42,9 @@ class ConvTranspose3dAsConv2d(nn.Module):
 
     def __init__(self, c: nn.ConvTranspose3d):
         super().__init__()
-        if c.kernel_size != c.stride:
-            raise ValueError("only kernel == stride is rewritten")
+        plain = c.padding == (0, 0, 0) and c.output_padding == (0, 0, 0) and c.dilation == (1, 1, 1) and c.groups == 1
+        if c.kernel_size != c.stride or not plain:
+            raise ValueError(f"only a plain kernel == stride upsampling is rewritten: {c}")
         self.depth, self.out = c.kernel_size[0], c.out_channels
         self.conv = nn.ConvTranspose2d(c.in_channels, c.out_channels * self.depth, c.kernel_size[1:], c.stride[1:], bias=c.bias is not None)
         w = c.weight.data
@@ -55,7 +59,7 @@ class ConvTranspose3dAsConv2d(nn.Module):
 
 def rewrite(module: nn.Module) -> nn.Module:
     for name, child in list(module.named_children()):
-        if isinstance(child, nn.Conv3d) and child.groups == 1:
+        if isinstance(child, nn.Conv3d):
             setattr(module, name, Conv3dAsConv2d(child))
         elif isinstance(child, nn.ConvTranspose3d):
             setattr(module, name, ConvTranspose3dAsConv2d(child))

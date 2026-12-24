@@ -5,6 +5,7 @@
 
 import hashlib
 import json
+import shutil
 import tempfile
 import urllib.request
 import zipfile
@@ -29,17 +30,26 @@ NAME = "lobes-totalseg-v2"
 KEEP = ("lung_upper_lobe_left", "lung_lower_lobe_left", "lung_upper_lobe_right", "lung_middle_lobe_right", "lung_lower_lobe_right", "trachea")
 
 
+def sha256_of(path: Path) -> str:
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
 def weights_zip() -> Path:
-    """The official release file, checked against its pinned hash before anything reads it."""
+    """The official release file, checked against its pinned hash before it gets the name that is read."""
     path = CACHE_DIR / "Dataset297.zip"
     if not path.exists():
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         partial = path.with_suffix(".part")
-        urllib.request.urlretrieve(URL, partial)
+        with urllib.request.urlopen(URL, timeout=60) as response, partial.open("wb") as out:
+            shutil.copyfileobj(response, out)
+        if (digest := sha256_of(partial)) != SHA256:
+            partial.unlink()
+            raise RuntimeError(f"{URL}: SHA-256 {digest} does not match the pinned {SHA256}")
         partial.replace(path)
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    if digest != SHA256:
-        raise RuntimeError(f"{path}: SHA-256 {digest} does not match the pinned {SHA256}")
+    elif (digest := sha256_of(path)) != SHA256:
+        path.unlink()
+        raise RuntimeError(f"{path}: SHA-256 {digest} did not match the pinned {SHA256}; the file is removed")
     return path
 
 
@@ -88,16 +98,24 @@ def load_model(folder: Path) -> nn.Module:
     torch.serialization.add_safe_globals([scalar, (scalar, "numpy.core.multiarray.scalar"), np.dtype] + [type(np.dtype(t)) for t in ("f4", "f8", "i8")])
     state = torch.load(folder / "checkpoint_final.pth", map_location="cpu", weights_only=True)
     weights = {k.replace("_orig_mod.", ""): v for k, v in state["network_weights"].items()}
-    missing = net.load_state_dict(weights, strict=False).missing_keys
-    if missing:
-        raise RuntimeError(f"weights are missing {missing[:4]}")
+    result = net.load_state_dict(weights, strict=False)
+    if result.missing_keys or result.unexpected_keys:
+        raise RuntimeError(f"weights do not fit: missing {result.missing_keys[:4]}, unexpected {result.unexpected_keys[:4]}")
     return SevenClasses(net, [labels[k] for k in KEEP]).eval()
+
+
+def to_fp16(path: str):
+    """FP16 weights and work, FP32 input and output. The default list keeps Max in FP32, which would send every
+    ReduceMax of the "other" channel back and forth."""
+    blocked = [op for op in float16.DEFAULT_OP_BLOCK_LIST if op != "Max"]
+    return float16.convert_float_to_float16(onnx.load(path), keep_io_types=True, op_block_list=blocked)
 
 
 def export(out: Path = OUT) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"{NAME}.onnx"
-    with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(weights_zip()) as archive:
+    source = weights_zip()
+    with tempfile.TemporaryDirectory(dir=CACHE_DIR) as tmp, zipfile.ZipFile(source) as archive:
         # only the three files that are read, each to a name chosen here
         for wanted in ("plans.json", "dataset.json", "checkpoint_final.pth"):
             member = next(n for n in archive.namelist() if n.rsplit("/", 1)[-1] == wanted and "3d_fullres" in n)
@@ -108,7 +126,7 @@ def export(out: Path = OUT) -> dict:
             net, torch.zeros(1, 1, 32, 48, 64), str(path), opset_version=17,
             input_names=["input"], output_names=["output"], dynamic_axes=axes, dynamo=False,
         )
-    onnx.save(float16.convert_float_to_float16(onnx.load(str(path)), keep_io_types=True), str(path))
+    onnx.save(to_fp16(str(path)), str(path))
     data = path.read_bytes()
     meta = {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
     (out / f"{NAME}.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")

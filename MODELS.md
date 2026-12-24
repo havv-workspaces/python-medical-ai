@@ -26,9 +26,9 @@ Limits:
 | Source | TotalSegmentator v2, task `total` 3 mm (nnU-Net Dataset297), [release `v2.0.0-weights`](https://github.com/wasserth/TotalSegmentator/releases/tag/v2.0.0-weights), zip SHA-256 `0baa2c8de2975600eb31801dd5c1825cd2b356f794498659cf3348714c073394` |
 | Weights licence | Apache-2.0: the TotalSegmentator README names the `total` task (read 2026-12-23) |
 | Attribution | Wasserthal et al., "TotalSegmentator: robust segmentation of 104 anatomic structures in CT images", Radiology: Artificial Intelligence, 2023 |
-| Export | ONNX opset 17, FP16 weights with FP32 input and output, any patch size; 7 channels: other, LUL, LLL, RUL, RML, RLL, trachea. Conv3d rewritten as Conv2d (same numbers) |
-| File | 33,528,806 bytes, SHA-256 `7426664623b02b5a31b10b4d5ae5792d4443cf6d1bb002cbb1b45a21e78b5b54` |
-| Input | CT in Hounsfield units, 3 mm, closest RAS, clipped to [-1004, 1588], minus -50.387, over 503.392 |
+| Export | ONNX opset 17, FP16 weights with FP32 input and output, any patch whose sides are multiples of 16; 7 channels: other, LUL, LLL, RUL, RML, RLL, trachea. Conv3d rewritten as Conv2d (same numbers) |
+| File | 33,524,527 bytes, SHA-256 `04689eb47ed717b84925d06d879c01dc4c87fb990f4de762b0be1a9869c1a0b8` |
+| Input | `[1, 1, d, h, w]`: d runs inferior to superior, h posterior to anterior, w left to right (RAS stored z, y, x). CT in Hounsfield units, 3 mm, clipped to [-1004, 1588], minus -50.387, over 503.392 |
 
 Limits:
 
