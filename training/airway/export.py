@@ -101,7 +101,7 @@ def export(out: Path = OUT) -> dict:
     session = onnxruntime.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
     try:
         error = difference(session.run(None, {"input": patch.numpy()})[0], expected)
-    except RuntimeError:
+    except Exception:
         path.unlink()
         raise
     data = path.read_bytes()
