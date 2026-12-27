@@ -79,3 +79,18 @@ Limits:
 - Not tried on scans with the skull in, or on brains without a glioma.
 
 The approved publication of the sample case and the model on the public site is the owner's decision (2026-12-27).
+
+## brain-tumour-t1
+
+Tumour type from one T1 MRI slice: glioma, meningioma, pituitary, or none of these. DenseNet121 (torchvision ImageNet weights,
+BSD-3-Clause) trained on BRISC 2025 (CC BY 4.0, https://zenodo.org/records/17524350) on Kaggle: `training/tumour/train.py`.
+
+- Input `[1, 1, 224, 224]`: grey, padded to a square, `(v/255 - 0.449) / 0.226`. Output `[1, 788]`: 4 logits, then a 14x14 map per class.
+- 28,239,173 bytes, sha256 `f4ba5498b6e4408c7fff640b33c2e64159ddda0430ae36f77d2bfcc28eab2c2a`.
+- Test (1,000 slices): accuracy 0.956, macro F1 0.955; recall glioma .94, meningioma .91, pituitary .99, none 1.0; 16 tumours called none.
+- Map peak on the radiologists' mask: 80% / 98% / 90% (glioma, meningioma, pituitary). The page outlines the map at 0.7 of its peak
+  (bicubic): mean Dice 0.51 / 0.69 / 0.50. It shows where the model looked; it is not a segmentation.
+
+Limits: the test set had been seen (v1) when this design was chosen, and the cut was compared on it. No patient ids, so slices of one
+patient may be on both sides. Some slices are not T1 (T2, FLAIR, CT); the no-tumour images are of unclear origin. Not tried on
+hospital images or skull-stripped scans. Any picture gets an answer. For research only, not for diagnosis.
