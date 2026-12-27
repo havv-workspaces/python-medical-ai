@@ -56,3 +56,26 @@ Limits:
 - Measured by us on four AeroPath CTs (CC BY 4.0) at a 48x96x96 patch; see the app's benchmarks. Not an outside
   evaluation, and whether AeroPath is in the training data is not known.
 - Thick slices lose much of the tree (50 of 103 branches at 5 mm on one case). Thin branches may be missing or wrong.
+
+## brain-brats18
+
+| | |
+|---|---|
+| Source | MONAI model zoo, `brats_mri_segmentation` (SegResNet, 16 filters), [model card](https://huggingface.co/MONAI/brats_mri_segmentation), `models/model.pt` SHA-256 `860ccb3f1c21c99d0410ad8a1ac4ef6b8fab60cec0a503b0ba42675741a750ae` |
+| Licence | Apache-2.0 (the bundle's `LICENSE`, read 2026-12-25) |
+| Training data | BraTS 2018, 285 cases. Its terms: "free to use and/or refer to the BraTS datasets in your own research", with two citations |
+| Authors' statement | "This is an example, not to be used for diagnostic purposes" |
+| Export | ONNX opset 17, FP16 weights with FP32 input and output, Conv3d and trilinear upsampling rewritten as 2D work; three logits: tumour core, whole tumour, enhancing |
+| File | 9,911,647 bytes, SHA-256 `212ee02b20d8e48bb60a07a1675b4a6f35dd35a2d18de2cdc573706eb642b88c` |
+| Input | `[1, 4, x, y, z]`: T1c, T1, T2, FLAIR in that order, RAS, 1 mm, skull-stripped and aligned, each minus its mean over its spread over the voxels that are not 0 |
+
+Limits:
+
+- Gliomas only. Not metastases, meningiomas or strokes.
+- Measured by us on 10 cases of the Medical Segmentation Decathlon Task01 (most likely in the training data) with a
+  128x96x96 window: mean Dice 0.886 core, 0.874 whole, 0.830 enhancing; with the trained 224x224x144 window 0.923,
+  0.911, 0.858. Two cases lost 14 to 15 points with the small window. No tumour of 1 mL or more was missed entirely.
+- Without T1c the enhancing part is all but gone (Dice 0.00 to 0.02 on 3 cases); T1c shifted 3 mm: 0.60 to 0.66.
+- Not tried on scans with the skull in, or on brains without a glioma.
+
+The approved publication of the sample case and the model on the public site is the owner's decision (2026-12-27).
