@@ -94,3 +94,23 @@ BSD-3-Clause) trained on BRISC 2025 (CC BY 4.0, https://zenodo.org/records/17524
 Limits: the test set had been seen (v1) when this design was chosen, and the cut was compared on it. No patient ids, so slices of one
 patient may be on both sides. Some slices are not T1 (T2, FLAIR, CT); the no-tumour images are of unclear origin. Not tried on
 hospital images or skull-stripped scans. Any picture gets an answer. For research only, not for diagnosis.
+
+## bone-fracture
+
+Signs of a fracture on a film of the hand, leg, hip or shoulder. DenseNet121 (torchvision ImageNet weights, BSD-3-Clause; ImageNet's
+own terms allow non-commercial research and education) trained on FracAtlas (Abedeen et al., CC BY 4.0,
+https://doi.org/10.6084/m9.figshare.22363012, `FracAtlas.zip` sha256 `b67ec2d290a022b3dcf47f78e9a37f7edcc80592c0571f439355bf00bd9f0e23`)
+on Kaggle: `training/bone/train.py`. Threshold, FP16 export and test: `training/bone/evaluate.py`. Weights: Apache-2.0.
+
+- Input `[1, 1, 224, 224]`: grey, padded to a square, scaled to 256 and then 224 (PIL bilinear), `(v/255 - 0.449) / 0.226`.
+  Output `[1, 197]`: 1 logit, then a 14x14 map.
+- 14,230,469 bytes, sha256 `7ebae612c85f2272e18a646d6dc4f16835cf9cadf4332c56593e1af74c92b414`.
+- Split by near-duplicate group (thumbnail correlation of 0.97 or more), 70/15/15: train 2,857 (506 fractured), validation 619 (103),
+  test 607 (110). Epoch and threshold (0.0759, nine fractures in ten) come from validation.
+- Test, scored once: AUROC 0.907 (95% interval 0.869 to 0.941); sensitivity 94/110 = 0.85 (0.78 to 0.91); specificity 367/497 = 0.74
+  (0.70 to 0.78).
+- Map peak inside the radiologists' box on 57 of 110 fractured test films; the outline drawn on the page (0.7 of the peak, bicubic)
+  touches a box on 100 of 110. It shows where the model looked, not the fracture.
+
+Limits: no patient ids, so films of one patient may be on both sides. Not for the spine, skull or ribs. Not tried on films from
+Vietnam or from another source. Any grey picture gets a score. For research only, not for diagnosis.
