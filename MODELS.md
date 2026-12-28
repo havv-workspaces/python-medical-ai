@@ -113,4 +113,20 @@ on Kaggle: `training/bone/train.py`. Threshold, FP16 export and test: `training/
   touches a box on 100 of 110. It shows where the model looked, not the fracture.
 
 Limits: no patient ids, so films of one patient may be on both sides. Not for the spine, skull or ribs. Not tried on films from
-Vietnam or from another source. Any grey picture gets a score. For research only, not for diagnosis.
+Vietnam or from another source. For research only, not for diagnosis.
+
+## film-kind
+
+Chest film, bone film, or neither: asked before the chest and the bone model, so that a wrong picture gets no score. MobileNetV2
+(torchvision ImageNet weights, BSD-3-Clause), first 7 blocks frozen, trained here on the processor: `training/gate/`. Weights: Apache-2.0.
+
+- Input as for `bone-fracture`, for either section. Output `[1, 3]`: chest, bone, other; the highest must be the section's own.
+- 4,470,234 bytes, sha256 `684e150f2f1b35ecb2e5e7a45e726179b40cd37637a690a53e37e4a6e1d058a9`.
+- Pictures: NIH ChestX-ray14, one film per patient (https://nihcc.app.box.com/v/ChestXray-NIHCC, "unrestricted" by its FAQ, by courtesy of
+  the NIH Clinical Center; Wang et al., CVPR 2017), FracAtlas (CC BY 4.0, the fracture model's split), Open Images V7 validation
+  images listed as CC BY 2.0 and BRISC 2025 slices (CC BY 4.0) as "other". All grey: colour is refused before.
+- Every training picture is cut to a random shape and padded again, because NIH's films are square and FracAtlas's tall.
+- Test, once: chest 270/270, bone 607/607, Open Images 449/450 and brain slices 90/90 recognised. Chest films cut tall: 270/270.
+
+Limits: chest films from one hospital and bone films from one data set. Side views, films of other parts (abdomen, spine, skull), CT slices
+and phone photos of films were not tested. No patient ids in BRISC and FracAtlas.
